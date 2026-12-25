@@ -1,0 +1,25 @@
+{
+  "title": "Invoice calculator",
+  "file": "invoice.py",
+  "summary": "A small Python module that totals an invoice. An item is a dict with name, quantity and price_cents. All money is whole cents.",
+  "milestones": [
+    {
+      "title": "subtotal(items)",
+      "requirement": "Return the sum of quantity × price in cents. An empty invoice is 0.",
+      "dollars": 4,
+      "tests": "test_1_subtotal.py"
+    },
+    {
+      "title": "total(items, tax_percent)",
+      "requirement": "Return the subtotal plus tax, rounding the tax down to a whole cent.",
+      "dollars": 8,
+      "tests": "test_2_total.py"
+    },
+    {
+      "title": "receipt(items, tax_percent)",
+      "requirement": "Return one line per item, then a TOTAL line. Amounts look like $12.34.",
+      "dollars": 8,
+      "tests": "test_3_receipt.py"
+    }
+  ]
+}
