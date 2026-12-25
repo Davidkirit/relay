@@ -78,6 +78,7 @@ export function drawHud(state, view, first) {
   $("kill").disabled = !canStop;
   setText($("kill-label"), `${canStop || !stopShown ? "Kill" : "Killed"} ${view.lane ? "Agent B" : "Agent A"}`, "swap");
   setText($("start").firstElementChild, run ? "Run it again with $20" : "Fund the job with $20");
+  $("where-switch").hidden = Boolean(state.public); // A public site only offers practice runs.
   $("testnet").disabled = !state.testnet_ready;
   $("testnet").parentElement.title = state.testnet_ready ? "" : "Run python3 -m engine.setup_testnet first";
 

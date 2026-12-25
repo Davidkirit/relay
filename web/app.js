@@ -9,6 +9,7 @@ let built = false;
 let busy = false;
 let before = null; // The previous view, to notice the moment of handover.
 let takeoverUntil = 0;
+let timer = 0;
 
 async function ask(path, body) {
   const options = body && {
@@ -63,6 +64,8 @@ async function act(path, body) {
     setText($("problem"), error.message);
   }
   busy = false;
+  clearTimeout(timer);
+  timer = setTimeout(poll, 300);
 }
 
 $("setup").addEventListener("submit", (event) => {
@@ -73,14 +76,21 @@ $("kill").addEventListener("click", () => act("/api/kill", {}));
 
 async function poll() {
   const problem = $("problem");
+  let wait = 300;
   try {
-    draw(await ask("/api/state"));
+    const state = await ask("/api/state");
+    draw(state);
+    if (state.public) wait = state.running ? 500 : 3000; // Go easy on a small shared host.
     if (problem.dataset.lost) { delete problem.dataset.lost; setText(problem, ""); }
   } catch (error) {
     console.warn(error);
     problem.dataset.lost = "1";
-    setText(problem, "The dashboard lost RELAY. Start it again with: python3 -m engine.server");
+    const local = ["127.0.0.1", "localhost"].includes(location.hostname);
+    setText(problem, local ? "The dashboard lost RELAY. Start it again with: python3 -m engine.server"
+      : "RELAY isn’t answering. Trying again.");
+    wait = 1500;
   }
-  setTimeout(poll, 300);
+  clearTimeout(timer);
+  timer = setTimeout(poll, wait);
 }
 poll();

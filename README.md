@@ -71,6 +71,15 @@ In a separate job where both agents were killed,
 [$16 went back to the client](https://stellar.expert/explorer/testnet/tx/d8a2cc7d2513a91e0466a997c3f5e1fab01d0f4de39a5890103a77cabdd52a7f).
 Testnet is reset from time to time, so these links will stop working one day.
 
+## Put it online
+
+The dashboard needs its Python engine running behind it, so a static host such as Vercel can’t run it.
+`render.yaml` sets it up on [Render](https://render.com): choose **New > Blueprint**, pick this repo and deploy.
+
+Online, RELAY offers practice runs only and holds no keys. Each visitor gets their own run, and at most
+four jobs run at once (`RELAY_MAX_RUNS`). On any other host, set `RELAY_HOST` to the public address, such as
+`relay.example.com`, and run `python3 -m engine.server`.
+
 ## How it works
 
 The **contract** (`contracts/escrow`, Rust and Soroban) holds the money and decides who can be paid.
@@ -98,7 +107,7 @@ The **engine** (`engine`, Python standard library only) does the rest.
 | `verifier.py` | Checks the tests are unchanged, then runs them with a 20-second limit |
 | `handover.py` | Builds `handover.json`: requirements, results, saved code, what’s left, budget, deadline, fingerprint |
 | `chain.py`, `testnet.py`, `calls.py` | Practice chain, real chain, and safe retries |
-| `server.py`, `view.py` | The local dashboard’s server and the state it shows |
+| `server.py`, `desks.py`, `view.py` | The dashboard’s server, who sees which run, and the state it shows |
 
 The **dashboard** (`web`) has no build step. `story.js` turns each snapshot of the run into what the page
 shows, and `scene/` draws the 3D baton: one segment per milestone, lit once it is paid. three.js and the

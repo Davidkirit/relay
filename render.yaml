@@ -1,0 +1,14 @@
+# Render reads this file: New > Blueprint, then pick this repo.
+services:
+  - type: web
+    name: relay
+    runtime: python
+    plan: free
+    buildCommand: python3 -m compileall -q engine
+    startCommand: python3 -m engine.server
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: RELAY_MAX_RUNS
+        value: "4"

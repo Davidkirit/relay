@@ -12,6 +12,7 @@ class ChainError(Exception):
     def __init__(self, name, detail=""):
         super().__init__(f"{name}: {detail}" if detail else name)
         self.name = name
+        self.detail = detail
 
 
 class PracticeChain:
