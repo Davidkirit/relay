@@ -3,73 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12151f">
 <title>RELAY</title>
 <link rel="icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="preload" href="vendor/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="track.css">
-<link rel="stylesheet" href="panels.css">
+<link rel="stylesheet" href="stage.css">
+<link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="receipts.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="top">
-  <p class="wordmark">RELAY</p>
-  <h1>Others refund you when an agent fails. RELAY gets the job finished.</h1>
-</header>
-
 <main>
-  <section class="track" id="track" aria-label="Progress of the job">
-    <div class="legs" id="legs"></div>
-    <div class="lanes">
-      <div class="lane" id="lane-agent-a"></div>
-      <div class="lane" id="lane-agent-b"></div>
-      <div class="field" id="field"><div class="baton" id="baton" aria-hidden="true"><i></i></div></div>
+  <section class="stage" id="stage" data-mode="idle">
+    <div class="word" id="word" aria-hidden="true"></div>
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <p class="mark">RELAY</p>
+      <p class="where" id="where"></p>
+    </header>
+
+    <a class="sheet" id="sheet" href="#receipts" hidden></a>
+
+    <div class="deck">
+      <div class="story">
+        <h1 id="headline" aria-live="polite"></h1>
+        <p id="detail"></p>
+      </div>
+      <form class="setup" id="setup">
+        <div class="options">
+          <fieldset class="switch">
+            <legend class="hidden">Where the money is</legend>
+            <label><input type="radio" name="chain" value="practice" checked><span>Practice</span></label>
+            <label><input type="radio" name="chain" value="testnet" id="testnet"><span>Stellar testnet</span></label>
+            <i class="thumb" aria-hidden="true"></i>
+          </fieldset>
+          <label class="check">
+            <input type="checkbox" id="wrong">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>
+            <span>Agent A gets milestone 2 wrong first</span>
+          </label>
+        </div>
+        <button class="go" id="start" type="submit"><span></span></button>
+      </form>
+      <button class="stop" id="kill" type="button" hidden>
+        <span class="stop-label" id="kill-label"></span>
+        <span class="stop-base" aria-hidden="true"><i></i></span>
+      </button>
     </div>
+    <p class="problem" id="problem" role="alert"></p>
+
+    <div class="money" id="money" role="group" aria-label="Where the $20 is"></div>
+    <p class="fine">
+      <span>The agents are scripted, not AI yet. The testnet token is RELAY’s own, not Circle’s USDC.</span>
+      <a href="#receipts">Receipts and handover details</a>
+    </p>
   </section>
 
-  <section class="controls" aria-label="Controls">
-    <div class="say">
-      <p class="headline" id="headline" aria-live="polite"></p>
-      <p class="detail" id="detail"></p>
-      <div class="clock" id="clock" hidden><i id="clock-bar"></i></div>
-    </div>
-    <form class="setup" id="setup">
-      <fieldset class="switch">
-        <legend class="hidden">Where the money is</legend>
-        <label><input type="radio" name="chain" value="practice" checked><span>Practice</span></label>
-        <label><input type="radio" name="chain" value="testnet" id="testnet"><span>Stellar testnet</span></label>
-      </fieldset>
-      <label class="check">
-        <input type="checkbox" id="wrong">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>
-        <span>Agent A gets milestone 2 wrong first</span>
-      </label>
-      <button class="go" id="start" type="submit"><span>Fund the job with $20</span></button>
-    </form>
-    <button class="kill" id="kill" type="button" hidden><span>Kill Agent A</span></button>
-  </section>
-  <p class="problem" id="problem" role="alert"></p>
-
-  <div class="panels">
-    <section class="money" aria-labelledby="money-title">
-      <h2 id="money-title">Where the $20 is</h2>
-      <div class="pot" id="pot" aria-hidden="true"></div>
-      <dl id="sums"></dl>
-      <p class="note" id="contract"></p>
-    </section>
-    <section class="package" aria-labelledby="package-title">
-      <h2 id="package-title">Handover package</h2>
-      <div id="package"></div>
-    </section>
-    <section class="log" aria-labelledby="log-title">
-      <h2 id="log-title">What happened</h2>
+  <section class="receipts" id="receipts">
+    <div class="story-log">
+      <h2>What happened</h2>
       <ol id="log"></ol>
-    </section>
-  </div>
-  <p class="foot">Both agents are scripted: they hand in prewritten code. The tests, the processes and the timeout are real.
-    On testnet the payments are real transactions in a test token RELAY issues. It is not Circle’s USDC.</p>
+      <p class="note" id="contract"></p>
+    </div>
+    <div class="package">
+      <h2>Handover package</h2>
+      <div id="package"></div>
+    </div>
+  </section>
 </main>
 </body>
 </html>

@@ -9,7 +9,7 @@ from the last milestone that passed.
 
 Built for Stellar Hacks: Full Orbit.
 
-![Agent B picking up the job after Agent A was killed](docs/handover.png)
+![The countdown to a takeover, seconds after Agent A was killed](docs/takeover.png)
 
 ## Try it
 
@@ -99,6 +99,11 @@ The **engine** (`engine`, Python standard library only) does the rest.
 | `handover.py` | Builds `handover.json`: requirements, results, saved code, what’s left, budget, deadline, fingerprint |
 | `chain.py`, `testnet.py`, `calls.py` | Practice chain, real chain, and safe retries |
 | `server.py`, `view.py` | The local dashboard’s server and the state it shows |
+
+The **dashboard** (`web`) has no build step. `story.js` turns each snapshot of the run into what the page
+shows, and `scene/` draws the 3D baton: one segment per milestone, lit once it is paid. three.js and the
+Archivo font are bundled in `web/vendor` with their licences, so practice mode works offline. Without WebGL,
+the page still works, minus the 3D scene.
 
 The **Kill Agent** button only ends the agent’s process. It doesn’t trigger the handover: RELAY waits
 out the 30-second timeout, just as it would for an agent that vanished on its own.

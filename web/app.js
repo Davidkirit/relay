@@ -1,10 +1,14 @@
-import { $, replay, setText } from "./dom.js";
-import { buildPanels, drawLog, drawMoney, drawPackage } from "./panels.js";
-import { buildTrack, drawTrack } from "./track.js";
+import { $, setText } from "./dom.js";
+import { buildHud, drawHud } from "./hud.js";
+import { drawReceipts } from "./receipts.js";
+import { tell } from "./story.js";
 
-const LABEL = { "agent-a": "Agent A", "agent-b": "Agent B" };
-let task = null;
+const TAKEOVER_MS = 2800;
+let stage = null;
+let built = false;
 let busy = false;
+let before = null; // The previous view, to notice the moment of handover.
+let takeoverUntil = 0;
 
 async function ask(path, body) {
   const options = body && {
@@ -16,70 +20,37 @@ async function ask(path, body) {
   return data;
 }
 
-/** The one sentence that says what is going on, and the line under it. */
-function story(run) {
-  if (!run) return ["Three milestones, two agents, $20 in test money.", "Fund the job, then kill the agent and see who finishes it."];
-  const agent = run.agents[run.current];
-  const name = LABEL[run.current];
-  const left = Math.max(0, Math.ceil((run.replace_at ?? run.now) - run.now));
-  const refundIn = Math.max(0, Math.ceil((run.deadline ?? run.now) - run.now));
-  switch (run.status) {
-    case "starting": return ["Locking $20 in escrow.", "The tests are fingerprinted, so nobody can change them later."];
-    case "funded": return ["The money is locked.", "Agent A is being assigned."];
-    case "working":
-      if (agent.state === "silent") return [`${name} stopped responding.`, run.current === "agent-a"
-        ? `Agent B can take over in ${left} s.` : `No spare agent is left. It has ${left} s to come back.`];
-      return [`${name} is on milestone ${Math.min(agent.milestone + 1, 3)}.`, `It has ${left} s to pass the tests before it can be replaced.`];
-    case "handover": return ["Handing the job to Agent B.", "The package is built, and its hash is being recorded."];
-    case "waiting": return ["Nobody is left to finish.", `The unpaid $${run.total - run.paid} goes back to the client in ${refundIn} s.`];
-    case "complete": return run.agents["agent-b"].earned
-      ? ["Agent A failed. The job still got done.", `Agent A kept $${run.agents["agent-a"].earned} for work that passed, and Agent B earned $${run.agents["agent-b"].earned}.`]
-      : ["Agent A finished the job.", "Nothing went wrong this time. Run it again and kill the agent."];
-    case "refunded": return ["The client got its money back.", `$${run.refunded} was never earned, so it was returned.`];
-    default: return ["The run stopped.", run.error ?? ""];
+async function openStage(task) {
+  try {
+    await document.fonts.load("800 100px Archivo", "$48");
+    const { createStage } = await import("./scene/stage.js");
+    stage = createStage($("scene"), task.milestones);
+    if (before) stage.show(before);
+  } catch (error) {
+    // Without WebGL the type, controls and money still tell the whole story.
+    console.warn("No 3D stage:", error.message);
+    $("scene").hidden = true;
   }
-}
-
-function drawControls(state) {
-  const { run, running } = state;
-  const [headline, detail] = story(run);
-  setText($("headline"), headline);
-  setText($("detail"), detail, null);
-
-  const clock = $("clock");
-  const ticking = run?.status === "working" && run.replace_at;
-  clock.hidden = !ticking;
-  if (ticking) {
-    const share = Math.min(1, Math.max(0, (run.replace_at - run.now) / 30));
-    $("clock-bar").style.transform = `scaleX(${share})`;
-    clock.classList.toggle("late", run.agents[run.current].state === "silent");
-  }
-
-  const kill = $("kill");
-  const setup = $("setup");
-  if (setup.hidden !== running) {
-    setup.hidden = running;
-    kill.hidden = !running;
-    replay(running ? kill : setup, "arrive");
-  }
-  kill.disabled = !(run?.status === "working" && run.agents[run.current].state === "working");
-  setText(kill.firstElementChild, `Kill ${LABEL[run?.current] ?? "Agent A"}`);
-  setText($("start").firstElementChild, run ? "Run it again with $20" : "Fund the job with $20");
-  $("testnet").disabled = !state.testnet_ready;
-  $("testnet").parentElement.title = state.testnet_ready ? "" : "Run python3 -m engine.setup_testnet first";
 }
 
 function draw(state) {
-  if (!task) {
-    task = state.task;
-    buildTrack(task);
-    buildPanels();
+  const first = !built;
+  if (first) {
+    built = true;
+    buildHud();
+    openStage(state.task);
   }
-  drawTrack(task, state.run);
-  drawControls(state);
-  drawMoney(state.run);
-  drawPackage(state.run);
-  drawLog(state.run);
+  let view = tell(state.run);
+  if (before && before.lane === 0 && view.lane === 1 && view.mode === "working") {
+    takeoverUntil = performance.now() + TAKEOVER_MS;
+  }
+  if (view.mode !== "working") takeoverUntil = 0;
+  before = view;
+  if (performance.now() < takeoverUntil) view = tell(state.run, true);
+  drawHud(state, view, first);
+  drawReceipts(state.run);
+  stage?.show(view);
+  if (first) requestAnimationFrame(() => requestAnimationFrame(() => { document.body.className = "ready"; }));
 }
 
 async function act(path, body) {
@@ -101,12 +72,14 @@ $("setup").addEventListener("submit", (event) => {
 $("kill").addEventListener("click", () => act("/api/kill", {}));
 
 async function poll() {
+  const problem = $("problem");
   try {
     draw(await ask("/api/state"));
-    if ($("problem").dataset.lost) { delete $("problem").dataset.lost; setText($("problem"), ""); }
-  } catch {
-    $("problem").dataset.lost = "1";
-    setText($("problem"), "The dashboard lost RELAY. Start it again with: python3 -m engine.server");
+    if (problem.dataset.lost) { delete problem.dataset.lost; setText(problem, ""); }
+  } catch (error) {
+    console.warn(error);
+    problem.dataset.lost = "1";
+    setText(problem, "The dashboard lost RELAY. Start it again with: python3 -m engine.server");
   }
   setTimeout(poll, 300);
 }

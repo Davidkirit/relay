@@ -11,7 +11,7 @@ from engine.run import Run
 from engine.testnet import CONFIG, TestnetChain
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 
 
 class Desk:
