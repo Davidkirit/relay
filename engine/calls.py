@@ -1,7 +1,8 @@
 """Chain writes that survive a flaky network without paying or acting twice.
 
-If a call fails without a clear answer from the contract, it may still have
-gone through. So the job is read back before anything is tried again.
+A call that got no answer may still go through, even after it is retried. The
+retry is then refused, because the work is already done. So after any failure the
+job is read back before deciding what the failure means.
 """
 import time
 
@@ -16,11 +17,9 @@ def settle(chain, job_id, write, already_done, retry_on=("Network",), pause=2.0,
         try:
             return write()
         except ChainError as error:
-            if error.name not in retry_on:
-                raise
-            if error.name == "Network" and already_done(read(chain, job_id, pause)):
+            if already_done(read(chain, job_id, pause)):
                 return None
-            if attempt == tries - 1:
+            if error.name not in retry_on or attempt == tries - 1:
                 raise
             time.sleep(pause)
 

@@ -29,7 +29,9 @@ function describe(name, agent, run) {
   const quiet = agent.last_heard ? Math.max(0, Math.round(run.now - agent.last_heard)) : 0;
   switch (agent.state) {
     case "waiting": return name === "agent-a" ? "Getting ready" : "Standing by";
-    case "working": return quiet > 2 ? `Quiet for ${quiet} s` : `Working on milestone ${agent.milestone + 1}`;
+    case "working":
+      if (run.milestones[agent.milestone]?.state === "rejected") return `Tests failed, fixing milestone ${agent.milestone + 1}`;
+      return quiet > 2 ? `Quiet for ${quiet} s` : `Working on milestone ${agent.milestone + 1}`;
     case "silent": return `Quiet for ${quiet} s`;
     case "replaced": return agent.earned ? `Replaced, kept $${agent.earned}` : "Replaced";
     case "finished": return `Finished, earned $${agent.earned}`;

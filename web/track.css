@@ -18,9 +18,6 @@
 }
 .cell.paid .fill { clip-path: inset(0); }
 .cell.rejected { animation: shake 300ms linear; }
-.cell.rejected::after {
-  content: "Failed its tests"; position: absolute; right: 12px; bottom: 8px; font-weight: 600;
-}
 @keyframes shake { 0%,100% { transform: none; } 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
 
 /* The baton: one object that carries the whole story. */

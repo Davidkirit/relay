@@ -60,6 +60,30 @@ class Settle(unittest.TestCase):
                lambda j: j["next_milestone"] > 0, pause=0)
         self.assertEqual((len(calls), chain.balances["agent-a"]), (1, 4))
 
+    def test_a_call_that_lands_late_is_not_an_error(self):
+        chain = PracticeChain()
+        job, _ = chain.create_job([4, 8], chain.now() + 100, 30, "f")
+        chain.assign(job, "agent-a")
+        calls = []
+
+        def lands_after_the_read_back():
+            calls.append(1)
+            if len(calls) == 1:
+                raise ChainError("Network", "no answer yet")
+            chain.approve(job, 0, "agent-a")  # The first call arrives now...
+            chain.approve(job, 0, "agent-a")  # ...so the retry is refused.
+
+        settle(chain, job, lands_after_the_read_back,
+               lambda j: j["next_milestone"] > 0, pause=0)
+        self.assertEqual((len(calls), chain.balances["agent-a"]), (2, 4))
+
+    def test_a_real_refusal_is_raised(self):
+        chain = PracticeChain()
+        job, _ = chain.create_job([4], chain.now() + 100, 30, "f")
+        with self.assertRaises(ChainError):
+            settle(chain, job, lambda: chain.refund(job),
+                   lambda j: j["status"] == "Refunded", pause=0)
+
     def test_repeats_a_call_that_did_not_go_through(self):
         chain = PracticeChain()
         job, _ = chain.create_job([4], chain.now() + 100, 30, "f")

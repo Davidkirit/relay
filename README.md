@@ -52,6 +52,9 @@ python3 -m engine.setup_testnet      # once: accounts, test token, contract
 python3 -m engine --testnet --kill agent-a
 ```
 
+If a run is cut off, its unpaid money stays locked until the deadline. After that, get it back with
+`python3 -m engine --refund JOB_ID`.
+
 The dashboard’s **Stellar testnet** option works after that too. Keys are stored in `.relay/`, which git ignores.
 
 One full run on testnet:

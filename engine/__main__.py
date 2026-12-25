@@ -18,7 +18,15 @@ def main():
     parser.add_argument("--wrong-first", action="store_true",
                         help="Agent A's first try at milestone 2 fails its tests")
     parser.add_argument("--deadline", type=int, default=240, help="seconds until refund")
+    parser.add_argument("--refund", type=int, metavar="JOB_ID",
+                        help="only refund this testnet job, if its deadline has passed")
     args = parser.parse_args()
+    if args.refund is not None:
+        try:
+            tx = TestnetChain().refund(args.refund)
+        except ChainError as error:
+            sys.exit(f"Job {args.refund} was not refunded. {error}")
+        sys.exit(print(f"Job {args.refund} was refunded: {tx}"))
 
     started = time.time()
 
