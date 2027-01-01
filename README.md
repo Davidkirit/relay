@@ -31,7 +31,7 @@ Also worth trying:
 
 - **Kill both agents.** At the deadline, four minutes after funding, the client gets the unpaid money back.
 - **Kill nobody.** Agent A earns all $20.
-- **Tick “Agent A gets milestone 2 wrong first”.** The tests fail and nothing is paid until it is fixed.
+- **Tick “Make Agent A fail milestone 2 once”.** One test fails, and nothing is paid until it is fixed.
 
 The same scenarios run in a terminal:
 
@@ -109,10 +109,10 @@ The **engine** (`engine`, Python standard library only) does the rest.
 | `chain.py`, `testnet.py`, `calls.py` | Practice chain, real chain, and safe retries |
 | `server.py`, `desks.py`, `view.py` | The dashboard’s server, who sees which run, and the state it shows |
 
-The **dashboard** (`web`) has no build step. `story.js` turns each snapshot of the run into what the page
-shows, and `scene/` draws the 3D baton: one segment per milestone, lit once it is paid. three.js and the
-Archivo font are bundled in `web/vendor` with their licences, so practice mode works offline. Without WebGL,
-the page still works, minus the 3D scene.
+The **dashboard** (`web`) has no build step and loads nothing from other sites, so practice mode works offline.
+`story.js` turns each snapshot of the run into what the page shows. `track.js` draws a lane for each agent, where
+every leg is as long as its pay, and `milestones.js` shows each function’s tests, code and author. The Archivo
+font is bundled in `web/vendor` with its licence.
 
 The **Kill Agent** button only ends the agent’s process. It doesn’t trigger the handover: RELAY waits
 out the 30-second timeout, just as it would for an agent that vanished on its own.

@@ -11,6 +11,7 @@ export function replay(node, name) {
   node.classList.remove(name);
   void node.offsetWidth;
   node.classList.add(name);
+  node.addEventListener("animationend", () => node.classList.remove(name), { once: true });
 }
 
 /** Change text only when it differs, so each change can be shown happening. */

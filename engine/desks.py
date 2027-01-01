@@ -49,6 +49,7 @@ class Desk:
             "testnet_ready": CONFIG.exists() and not self.public,
             "running": self.running,
             "task": verifier.load_task(),
+            "checks": verifier.list_checks(),
             "run": self.run.view.snapshot() if self.run else None,
         }
 

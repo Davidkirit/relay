@@ -1,0 +1,36 @@
+/* Same scale as the track above, so each column sits under its leg. */
+.milestones { display: grid; grid-template-columns: 150px 4fr 8fr 8fr; padding-top: 16px; }
+.file { padding-right: 24px; }
+.file h2 { font-size: 16px; font-weight: 680; }
+.file p { margin-top: 6px; font-size: 14px; color: var(--soft); }
+.leg { min-width: 0; padding-right: 28px; }
+.leg h2 { font: 600 16px/1.35 var(--code); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.leg > p { margin-top: 6px; font-size: 15px; color: var(--soft); max-width: 34em; }
+.tests { list-style: none; padding: 0; margin-top: 12px; font-size: 15px; }
+.tests li { display: grid; grid-template-columns: 18px 1fr; gap: 9px; align-items: start; padding: 3px 0; }
+.tests svg { width: 18px; height: 18px; margin-top: 2px; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tests circle { stroke: #a8adb2; stroke-width: 1.5; transition: fill var(--med), stroke var(--med); }
+.tests path { stroke: #fff; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset var(--slow) var(--ease-out) 120ms; }
+.tests li[data-result="pass"] circle { fill: var(--by); stroke: var(--by); }
+.tests li[data-result="fail"] circle { fill: var(--red); stroke: var(--red); }
+.tests li[data-result="pass"] .tick, .tests li[data-result="fail"] .cross { stroke-dashoffset: 0; }
+.tests li[data-result="fail"] { color: var(--red); font-weight: 600; }
+.leg[data-state="testing"] .tests circle { animation: testing 700ms linear infinite alternate; }
+@keyframes testing { to { stroke: var(--by); fill: color-mix(in srgb, var(--by) 25%, #fff); } }
+
+.work { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--slow) var(--ease-out); }
+.work[data-open="true"] { grid-template-rows: 1fr; }
+.work > div { min-height: 0; overflow: hidden; }
+.work h3 { margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--by); }
+.work h3 a { color: inherit; }
+.work pre { margin-top: 6px; padding-left: 12px; border: 0; font: 12.5px/1.55 var(--code); white-space: pre-wrap; overflow-wrap: anywhere; padding: 0 0 4px; }
+.leg { --by: var(--soft); }
+.leg[data-by="agent-a"] { --by: var(--a); }
+.leg[data-by="agent-b"] { --by: var(--b); }
+.leg[data-state="rejected"] pre { color: var(--soft); }
+
+@media (max-width: 1080px) {
+  .milestones { grid-template-columns: 1fr; gap: 28px; }
+  .file { padding: 0; }
+  .leg { padding-right: 0; }
+}

@@ -3,76 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#12151f">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="RELAY pays AI agents per tested milestone, and hands the job to another agent when one goes silent.">
 <title>RELAY</title>
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="vendor/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="stage.css">
 <link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="track.css">
+<link rel="stylesheet" href="milestones.css">
 <link rel="stylesheet" href="receipts.css">
-<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<header class="top">
+  <p class="mark">RELAY</p>
+  <p id="where"></p>
+</header>
 <main>
-  <section class="stage" id="stage" data-mode="idle">
-    <div class="word" id="word" aria-hidden="true"></div>
-    <canvas id="scene" aria-hidden="true"></canvas>
-
-    <header class="top">
-      <p class="mark">RELAY</p>
-      <p class="where" id="where"></p>
-    </header>
-
-    <a class="sheet" id="sheet" href="#receipts" hidden></a>
-
-    <div class="deck">
-      <div class="story">
-        <h1 id="headline" aria-live="polite"></h1>
-        <p id="detail"></p>
-      </div>
-      <form class="setup" id="setup">
-        <div class="options">
-          <fieldset class="switch" id="where-switch">
-            <legend class="hidden">Where the money is</legend>
-            <label><input type="radio" name="chain" value="practice" checked><span>Practice</span></label>
-            <label><input type="radio" name="chain" value="testnet" id="testnet"><span>Stellar testnet</span></label>
-            <i class="thumb" aria-hidden="true"></i>
-          </fieldset>
-          <label class="check">
-            <input type="checkbox" id="wrong">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>
-            <span>Agent A gets milestone 2 wrong first</span>
-          </label>
-        </div>
-        <button class="go" id="start" type="submit"><span></span></button>
-      </form>
-      <button class="stop" id="kill" type="button" hidden>
-        <span class="stop-label" id="kill-label"></span>
-        <span class="stop-base" aria-hidden="true"><i></i></span>
-      </button>
+  <section class="status" id="status" data-mode="idle">
+    <div class="story">
+      <h1 id="headline" aria-live="polite"></h1>
+      <p id="detail"></p>
+      <p class="problem" id="problem" role="alert"></p>
     </div>
-    <p class="problem" id="problem" role="alert"></p>
-
-    <div class="money" id="money" role="group" aria-label="Where the $20 is"></div>
-    <p class="fine">
-      <span>The agents are scripted, not AI yet. The testnet token is RELAY’s own, not Circle’s USDC.</span>
-      <a href="#receipts">Receipts and handover details</a>
-    </p>
+    <div class="clock" id="clock" hidden>
+      <b id="clock-time"></b>
+      <span id="clock-label"></span>
+    </div>
+    <form class="setup" id="setup">
+      <fieldset class="switch" id="where-switch">
+        <legend class="hidden">Where the money is</legend>
+        <label><input type="radio" name="chain" value="practice" checked><span>Practice</span></label>
+        <label><input type="radio" name="chain" value="testnet" id="testnet"><span>Stellar testnet</span></label>
+        <i class="thumb" aria-hidden="true"></i>
+      </fieldset>
+      <button class="button go" id="start" type="submit"><span></span></button>
+      <label class="check">
+        <input type="checkbox" id="wrong">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg>
+        <span>Make Agent A fail milestone 2 once</span>
+      </label>
+    </form>
+    <button class="button kill" id="kill" type="button" hidden><span id="kill-label"></span></button>
   </section>
 
+  <section class="track" id="track" aria-label="Who holds the money and who is working"></section>
+
+  <section class="milestones" id="milestones" aria-label="Milestones"></section>
+
   <section class="receipts" id="receipts">
-    <div class="story-log">
+    <div>
       <h2>What happened</h2>
       <ol id="log"></ol>
       <p class="note" id="contract"></p>
     </div>
-    <div class="package">
+    <div>
       <h2>Handover package</h2>
       <div id="package"></div>
     </div>
   </section>
 </main>
+<footer class="fine">The agents are scripted, not AI yet. The testnet token is RELAY’s own, not Circle’s USDC.</footer>
 </body>
 </html>

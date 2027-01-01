@@ -6,7 +6,7 @@ export function drawReceipts(run) {
   drawPackage(run);
   drawLog(run);
   setText($("contract"), run?.chain === "practice"
-    ? "This was a practice run. The contract’s rules are copied in memory, so there are no transactions to link to." : "", null);
+    ? "In a practice run the contract’s rules are copied in memory, so there are no transactions to link to." : "", null);
 }
 
 function drawPackage(run) {
@@ -15,27 +15,25 @@ function drawPackage(run) {
   shown.package = key;
   if (!run?.handover) {
     $("package").replaceChildren(el("p", { className: "empty",
-      textContent: "Nothing here yet. If an agent stops, RELAY packs up everything its replacement needs: the requirements, the saved code, the test results, what’s left, the budget and the deadline." }));
+      textContent: "Nothing yet. If an agent stops, its replacement gets the saved code, the test results, what’s left to do, the budget and the deadline." }));
     return;
   }
   const { package: pack, sha256, tx } = run.handover;
-  const title = (text) => el("h3", { textContent: text });
-  const list = (items) => el("ul", {}, ...items.map((text) => el("li", { textContent: text })));
-  const big = (name, value) => el("div", {}, title(name), el("b", { textContent: value }));
+  const row = (name, ...values) => el("div", {}, el("dt", { textContent: name }),
+    el("dd", {}, ...values.map((v) => (typeof v === "string" ? el("p", { textContent: v }) : v))));
+  const code = (text, tag = "code") => el(tag, { textContent: text });
   const done = pack.completed_milestones.map((m) => `${m.milestone}. ${m.title}, ${m.tests} tests passed`);
-  const left = pack.outstanding_milestones.map((m) => `${m.milestone}. ${m.title}, $${m.dollars}. ${m.requirement}`);
-  const hash = el("p", { className: "hash", textContent: `${sha256} ` });
-  if (tx) hash.append(link(txUrl(tx), "See it on-chain"));
-  $("package").replaceChildren(el("div", { className: "paper" },
-    el("div", { className: "pair" }, big("Budget left", `$${pack.remaining_budget_dollars}`),
-      big("Deadline", new Date(pack.deadline * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))),
-    title("Done"), list(done.length ? done : ["Nothing passed yet"]),
-    title("Left to do"), list(left),
-    title(`Saved code, ${pack.task.file}`),
-    el("pre", { textContent: pack.latest_code.trim() || "No code passed its tests yet." }),
-    title("Fingerprint of this package (SHA-256)"), hash));
+  const left = pack.outstanding_milestones.map((m) => `${m.milestone}. ${m.title}, $${m.dollars}`);
+  $("package").replaceChildren(el("dl", {},
+    row("Budget left", `$${pack.remaining_budget_dollars}`),
+    row("Deadline", new Date(pack.deadline * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })),
+    row("Passed", ...(done.length ? done : ["Nothing yet"])),
+    row("Left to do", ...left),
+    row(pack.task.file, pack.latest_code.trim() ? code(pack.latest_code.trim(), "pre") : "No code passed its tests"),
+    row("SHA-256", code(sha256), ...(tx ? [el("p", {}, link(txUrl(tx), "See the hash on-chain"))] : []))));
 }
 
+/** Newest first, so the latest line is the one in view. */
 function drawLog(run) {
   const log = $("log");
   const events = run?.events ?? [];
@@ -43,12 +41,12 @@ function drawLog(run) {
   if (start !== shown.start) {
     shown = { ...shown, start, events: 0 };
     log.replaceChildren();
-    if (!events.length) log.append(el("li", { style: "display:block", textContent: "Every payment, failure and handover is listed here." }));
+    if (!events.length) log.append(el("p", { className: "empty", textContent: "Every payment, failure and handover gets listed here." }));
   }
   for (const event of events.slice(shown.events)) {
     const text = el("span", { className: `is-${event.kind}`, textContent: event.text });
     if (event.tx) text.append(" ", link(txUrl(event.tx), "Transaction"));
-    log.append(el("li", {}, el("time", { textContent: `${Math.round(event.at - start)} s` }), text));
+    log.prepend(el("li", { className: "new" }, el("time", { textContent: `${Math.round(event.at - start)} s` }), text));
   }
   shown.events = events.length;
 }

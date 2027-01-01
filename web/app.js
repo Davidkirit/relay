@@ -1,10 +1,11 @@
 import { $, setText } from "./dom.js";
-import { buildHud, drawHud } from "./hud.js";
+import { drawControls } from "./controls.js";
+import { buildMilestones, drawMilestones } from "./milestones.js";
 import { drawReceipts } from "./receipts.js";
 import { tell } from "./story.js";
+import { buildTrack, drawTrack } from "./track.js";
 
 const TAKEOVER_MS = 2800;
-let stage = null;
 let built = false;
 let busy = false;
 let before = null; // The previous view, to notice the moment of handover.
@@ -21,25 +22,12 @@ async function ask(path, body) {
   return data;
 }
 
-async function openStage(task) {
-  try {
-    await document.fonts.load("800 100px Archivo", "$48");
-    const { createStage } = await import("./scene/stage.js");
-    stage = createStage($("scene"), task.milestones);
-    if (before) stage.show(before);
-  } catch (error) {
-    // Without WebGL the type, controls and money still tell the whole story.
-    console.warn("No 3D stage:", error.message);
-    $("scene").hidden = true;
-  }
-}
-
 function draw(state) {
   const first = !built;
   if (first) {
     built = true;
-    buildHud();
-    openStage(state.task);
+    buildTrack(state.task, state.checks);
+    buildMilestones(state.task, state.checks);
   }
   let view = tell(state.run);
   if (before && before.lane === 0 && view.lane === 1 && view.mode === "working") {
@@ -48,9 +36,10 @@ function draw(state) {
   if (view.mode !== "working") takeoverUntil = 0;
   before = view;
   if (performance.now() < takeoverUntil) view = tell(state.run, true);
-  drawHud(state, view, first);
+  drawControls(state, view, first);
+  drawTrack(state.run, view);
+  drawMilestones(state.run);
   drawReceipts(state.run);
-  stage?.show(view);
   if (first) requestAnimationFrame(() => requestAnimationFrame(() => { document.body.className = "ready"; }));
 }
 

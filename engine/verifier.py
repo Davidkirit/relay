@@ -27,6 +27,19 @@ def load_task(task=TASK):
     return json.loads((task / "requirements.json").read_text())
 
 
+def list_checks(task=TASK):
+    """The test names of each milestone, for showing what the work has to pass."""
+    return [re.findall(r"def (test_\w+)", (task / "tests" / m["tests"]).read_text())
+            for m in load_task(task)["milestones"]]
+
+
+def explain(output):
+    """Which tests failed, and the first reason. Leaves out tracebacks and file paths."""
+    reason = re.search(r"^AssertionError: (.+)$", output, re.M)
+    return {"tests": re.findall(r"^(?:FAIL|ERROR): (test_\w+)", output, re.M),
+            "reason": reason.group(1)[:160] if reason else ""}
+
+
 def fingerprint(task=TASK):
     """SHA-256 over the requirements and every test, by name and content."""
     digest = hashlib.sha256()

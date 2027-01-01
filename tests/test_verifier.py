@@ -46,3 +46,9 @@ class Verify(unittest.TestCase):
             (task / "tests/test_1_subtotal.py").write_text("")
             with self.assertRaises(verifier.TestsChanged):
                 verifier.verify(GOOD, 0, LOCK, task)
+
+    def test_explains_a_failure_without_file_paths(self):
+        code = scripts.AGENT_A[0] + "\n\n" + scripts.WRONG_TOTAL
+        why = verifier.explain(verifier.verify(code, 1, LOCK)["output"])
+        self.assertEqual(why, {"tests": ["test_rounds_tax_down"], "reason": "549 != 548"})
+        self.assertIn(why["tests"][0], verifier.list_checks()[1])

@@ -110,12 +110,12 @@ class Run:
     def _judge(self, process, code):
         """Test a submission and pay for it only if everything passes."""
         index, name = len(self.results), process.name
-        self.view.milestone(index, state="testing")
+        self.view.milestone(index, state="testing", by=name, failure=None,
+                            code=code[len(self.code):].strip() if code.startswith(self.code) else code)
         result = verifier.verify(code, index, self.tests_hash)
         if not result["passed"]:
-            self.view.milestone(index, state="rejected")
-            self.view.event("fail", f"{NAMES[name]}’s milestone {index + 1} failed its tests. "
-                                    "Nothing was paid.")
+            self.view.milestone(index, state="rejected", failure=verifier.explain(result["output"]))
+            self.view.event("fail", f"{NAMES[name]} failed the milestone {index + 1} tests and got nothing.")
             process.answer(False, result["output"])
             return None
         try:

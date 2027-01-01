@@ -16,7 +16,7 @@ class View:
             "milestones": [
                 {"title": m["title"], "requirement": m["requirement"],
                  "dollars": m["dollars"], "state": "waiting", "paid_to": None,
-                 "tx": None, "tests": 0}
+                 "tx": None, "tests": 0, "code": "", "by": None, "failure": None}
                 for m in spec["milestones"]
             ],
             "agents": {
