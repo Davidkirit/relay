@@ -13,7 +13,9 @@ Built for Stellar Hacks: Full Orbit.
 
 ## Try it
 
-You need Python 3.9 or newer. There is nothing to install.
+Live demo, practice runs only: **https://relay-jtux.onrender.com** (the first load can take a minute while the free server wakes up).
+
+To run it yourself, you need Python 3.9 or newer. There is nothing to install.
 
 ```sh
 python3 -m engine.server
